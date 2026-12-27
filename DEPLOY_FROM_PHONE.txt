@@ -1,0 +1,18 @@
+ShortForge Studio PRO — V20 FINAL LAUNCH EDITION ($0/mo Forever)
+==================================================================
+
+ملفات الحزمة (جاهزة للرفع المباشر):
+1. index.html      -> الاستوديو الكامل (بالمقاسات 9:16 و 16:9 و 1:1 + 6 لوحات سينمائية + تليبرومتر + استوديو صور مصغرة + بدون موسيقى)
+2. manifest.json   -> إعدادات تثبيت التطبيق على الموبايل (PWA)
+3. sw.js           -> تشغيل التطبيق أوفلاين بالكامل
+4. icon-192.png & icon-512.png -> أيقونات التطبيق
+
+خطوات الرفع من الموبايل في 3 دقائق (بتكلفة $0 للأبد):
+1. فك الضغط عن هذا الملف على موبايلك.
+2. افتح حسابك على GitHub -> أنشئ مستودع جديد (مثلاً shortforge-studio-pro) -> اضغط Add file -> Upload files وارفع الـ 5 ملفات واضغط Commit changes.
+3. افتح Cloudflare Pages (pages.cloudflare.com) -> Connect to Git -> اختر shortforge-studio-pro -> Deploy (بدون أي إعدادات Build).
+4. مبروك! موقعك شغال فوراً على رابط HTTPS مجاني للأبد وقابل للتثبيت كتطبيق على أي موبايل.
+
+لتفعيل رابط الدفع الخاص بك ($15/شهر على Gumroad أو Lemon Squeezy):
+- افتح ملف index.html وابحث عن: PRO_CHECKOUT_URL
+- استبدل 'https://gumroad.com/' برابط منتجك المباشر على Gumroad أو Lemon Squeezy.
