@@ -1,24 +1,45 @@
 {
-  "name": "ShortForge Studio PRO \u2014 Faceless Video Studio",
-  "short_name": "ShortForge PRO",
-  "description": "Zero-cost client-side Multi-Format (9:16, 16:9, 1:1) Faceless Video Studio NLE, Thumbnail Designer, Teleprompter & Global Publish Engine.",
-  "start_url": "./index.html",
+  "id": "./",
+  "name": "ShortForge Studio PRO",
+  "short_name": "ShortForge",
+  "description": "Zero-cost Multi-Format (9:16, 16:9, 1:1) Faceless Video Studio NLE, Thumbnail Designer, Teleprompter & Global Publish Engine.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#070b14",
   "theme_color": "#070b14",
-  "orientation": "any",
+  "lang": "en",
+  "dir": "auto",
+  "categories": [
+    "productivity",
+    "video",
+    "utilities"
+  ],
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

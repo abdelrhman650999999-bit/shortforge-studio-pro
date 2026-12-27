@@ -1,5 +1,17 @@
-const CACHE_NAME = 'shortforge-pro-v20-fullar';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'shortforge-pro-v20-fast';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './art-ural.jpg',
+  './art-space.jpg',
+  './art-bridge.jpg',
+  './art-finance.jpg',
+  './art-psychology.jpg',
+  './art-tech.jpg'
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
