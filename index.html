@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>ShortForge Studio PRO V20 — Final Launch Edition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #05070d;
@@ -423,6 +423,12 @@
       .top-bar { padding: 8px 10px; gap: 6px; flex-wrap: wrap; }
       .top-actions { gap: 5px; flex-wrap: wrap; }
     }
+
+    /* Full Bilingual RTL/LTR Support */
+    html[dir="rtl"] body { font-family: 'Cairo', 'Inter', system-ui, sans-serif; }
+    html[dir="rtl"] .preview-stage,
+    html[dir="rtl"] .tl-tracks,
+    html[dir="rtl"] .time-row { direction: ltr; }
 
     /* Modals & Toast */
     .modal-bg {
@@ -4349,15 +4355,340 @@
       document.getElementById('plan-niche-sel').addEventListener('change', e => { planNiche = e.target.value; renderPlanner(); });
 
       document.getElementById('btn-lang').addEventListener('click', () => {
-        uiLang = uiLang === 'en' ? 'ar' : 'en';
-        const isAr = uiLang === 'ar';
-        document.getElementById('btn-generate').textContent = isAr ? 'توليد السكريبت' : 'Generate Script';
-        document.getElementById('btn-boost-hook').textContent = isAr ? 'تقوية الهوك' : 'Boost Hook';
-        document.getElementById('btn-export').textContent = isAr ? 'تصدير 9:16' : 'Export 9:16';
-        if (!playing) document.getElementById('btn-play').textContent = isAr ? 'تشغيل المعاينة' : 'Play Preview';
-        document.getElementById('btn-reset').textContent = isAr ? 'إعادة' : 'Restart';
-        showToast(isAr ? 'تم تفعيل الواجهة العربية' : 'Switched to English UI');
+        applyFullLanguage(uiLang === 'en' ? 'ar' : 'en', true);
       });
+
+      // ==================== FULL 100% ARABIC / ENGLISH BILINGUAL ENGINE ====================
+      const I18N_AR = {
+        'Studio NLE': 'استوديو المونتاج',
+        'Projects Vault (': 'خزنة المشاريع (',
+        '30-Day Planner': 'خطة 30 يوم',
+        'SaaS Showcase': 'عرض المنصة',
+        'Publish Pack & SRT': 'حزمة النشر والترجمة',
+        'PRO $15/mo': 'اشتراك PRO $15',
+        'Install App': 'تثبيت التطبيق',
+        'Export 9:16': 'تصدير 9:16',
+        'Export 16:9': 'تصدير 16:9',
+        'Export 1:1': 'تصدير 1:1',
+        '1. Script': '1. السكريبت',
+        '2. Media': '2. الوسائط',
+        '3. FX & Cards': '3. المؤثرات',
+        '4. Captions': '4. الترجمة',
+        '5. Voice/SFX': '5. الصوت والـ SFX',
+        '6. Brand Kit': '6. هوية القناة',
+        'Topic / Idea (English or Arabic) + Viral Hook Booster': 'الموضوع أو الفكرة (عربي أو إنجليزي) + مقوي الهوك',
+        'Generate Script': 'توليد السكريبت',
+        'Boost Hook': 'تقوية الهوك',
+        '3-Part Series': 'سلسلة 3 أجزاء',
+        'Paste Story': 'لصق قصة طويلة',
+        'A/B Hook Lab': 'مختبر العناوين A/B',
+        'Active Series:': 'السلسلة النشطة:',
+        'Part 1 • Hook': 'الجزء 1 • البداية',
+        'Part 2 • Twist': 'الجزء 2 • المفاجأة',
+        'Part 3 • Reveal': 'الجزء 3 • الكشف',
+        'Viral Hook Score': 'قوة الهوك الفيرال',
+        'Timeline Duration': 'مدة الفيديو',
+        'Total Words': 'عدد الكلمات',
+        'Est. / 100K Views': 'عائد / 100 ألف مشاهدة',
+        'Active Scene (': 'نص المشهد النشط (',
+        ') Narration': ')',
+        'Optional BYOK Gemini API ($0 Cost to Owner)': 'مفتاح Gemini API اختياري (مجاني 100%)',
+        'Offline Engine Active': 'المحرك المحلي يعمل أوفلاين',
+        'Save Key': 'حفظ المفتاح',
+        'Clear': 'مسح',
+        '16 High-RPM Faceless Templates (1-Tap Load)': '16 قالب عالي الأرباح (تحميل بضغطة واحدة)',
+        'All (16)': 'الكل (16)',
+        'Mystery': 'غموض',
+        'History': 'تاريخ',
+        'Space': 'فضاء',
+        'Psychology': 'علم نفس',
+        'Finance': 'مال وأعمال',
+        'AI & Tech': 'ذكاء وتقنية',
+        'Primary Media (MP4 Video / Photo)': 'وسائط المشهد (فيديو MP4 أو صورة)',
+        'Hollywood Cinema Art': 'لوحة سينمائية مدمجة',
+        'Upload MP4 / Photo': 'رفع فيديو / صورة',
+        'Reset to Backdrop': 'رجوع للخلفية',
+        'Built-in 9:16 Cinema Studio Stills (1-Tap Apply to Scene)': '6 لوحات سينمائية مدمجة (تطبيق بضغطة واحدة)',
+        'Midnight Ural Forest': 'غابة الأورال الليلية',
+        'Glass Rain Exoplanet': 'كوكب المطر الزجاجي',
+        'Golden Hour Bridge': 'جسر الساعة الذهبية',
+        'Wall Street Penthouse': 'قمة وول ستريت',
+        'Hourglass Mirror Hall': 'قاعة المرايا والساعة',
+        'Quantum AI Core': 'نواة الذكاء الكمي',
+        'Split-Screen & B-Roll Layout (Viral Retention)': 'تقسيم الشاشة واللقطات المساعدة (B-Roll)',
+        'Single Full 9:16': 'شاشة كاملة',
+        '50/50 Top-Bottom Split': 'تقسيم 50/50',
+        'Picture-in-Picture Card': 'صورة داخل صورة (PiP)',
+        'Upload Bottom B-Roll (MP4/Photo)': 'رفع فيديو/صورة إضافية',
+        'Use Cinema Art as B-Roll': 'استخدام لوحة سينمائية',
+        'Live Pexels Stock 4K Search (Optional Free API Key)': 'بحث فيديوهات 4K مجانية من Pexels (اختياري)',
+        'Search': 'بحث',
+        'Viral Motion Graphics Overlay (Scene': 'بطاقات جرافيك متحركة (مشهد',
+        'None': 'بدون',
+        'Breaking News': 'خبر عاجل',
+        'Viral X Card': 'تغريدة X فيرال',
+        'Chat Pop-Up': 'رسالة محادثة',
+        'Stat Counter': 'عداد أرقام',
+        'Camera Motion Director (6 Per-Scene Cinema Moves)': 'حركة الكاميرا السينمائية لكل مشهد',
+        'Zoom In': 'تقريب (Zoom In)',
+        'Zoom Out': 'إبعاد (Zoom Out)',
+        'Pan Left': 'تحريك لليسار',
+        'Pan Right': 'تحريك لليمين',
+        'Handheld Shake': 'اهتزاز سينمائي',
+        'Static Lock': 'ثابت',
+        'Scene Transition FX (6 Animated Cinema Cuts)': 'انتقالات المشاهد السينمائية (6 تأثيرات)',
+        'Zoom Punch': 'لكمة زووم',
+        'Glitch RGB': 'جليتش ألوان',
+        'White Flash': 'فلاش أبيض',
+        'Crossfade': 'تلاشي ناعم',
+        'Whip Pan': 'سحبة سريعة',
+        'Slide Up': 'انزلاق لأعلى',
+        'Pro Color Grading LUTs (Live + Baked in Export)': 'فلاتر تلوين سينمائية احترافية (LUTs)',
+        'Original': 'أصلي',
+        'Noir Cinema': 'نوار سينمائي',
+        'Horror Dark': 'غموض داكن',
+        'Cyberpunk': 'سايبربانك',
+        'Documentary': 'وثائقي',
+        'Golden Hour': 'ساعة ذهبية',
+        'Cinema Letterbox Bars': 'أشرطة سينمائية سوداء',
+        'Film Grain FX': 'تحبيب فيلم سينمائي',
+        'OFF': 'مغلق',
+        'ON': 'مفعل',
+        '12 Viral Word-by-Word Pop Caption Styles': '12 ستايل ترجمة متحركة كلمة بكلمة',
+        'Caption Position': 'مكان الترجمة',
+        'Center (Viral Default)': 'المنتصف (الأفضل للانتشار)',
+        'Lower Third': 'الجزء السفلي',
+        'Upper Third': 'الجزء العلوي',
+        'Words Per Pop': 'عدد الكلمات في الظهور',
+        '1 Word (Ultra Fast)': 'كلمة واحدة (سريع جداً)',
+        '2 Words (Punchy)': 'كلمتان (قوي)',
+        '3 Words (Hormozi)': '3 كلمات (ستايل هورموزي)',
+        '4 Words (Story)': '4 كلمات (قصصي)',
+        'Font Size (': 'حجم الخط (',
+        'TikTok / Shorts Safe-Zone Guide': 'دليل المنطقة الآمنة لتيك توك وشورتس',
+        'Real Voiceover Track + Live Waveform (Zero Music)': 'مسار التعليق الصوتي الحقيقي (بدون أي موسيقى)',
+        'Built-in Browser Voiceover (or upload/record below)': 'التعليق الصوتي المدمج (أو ارفع/سجّل صوتك)',
+        'Upload Voice (.mp3/.wav)': 'رفع تعليق صوتي (.mp3/.wav)',
+        'Record Mic': 'تسجيل بالميكروفون',
+        'Teleprompter Studio': 'استوديو التليبرومتر',
+        'Remove': 'حذف',
+        'Voiceover Playback': 'تشغيل التعليق الصوتي',
+        'Speed': 'السرعة',
+        'Studio Mic Voice EQ (Web Audio)': 'معالج صوت الاستوديو الفوري (Voice EQ)',
+        'Off (Raw Voice)': 'مغلق (صوت خام)',
+        'Podcast Crisp (Rumble Cut + Clarity)': 'بودكاست نقي (عزل ضوضاء ووضوح)',
+        'Broadcast Warm (Radio Punch)': 'إذاعي دافئ (قوة راديو)',
+        'Deep Cinema Narrator': 'راوي سينمائي عميق',
+        '7 Synthesized Tactical SFX (Zero Music • Baked in Export)': '7 مؤثرات صوتية تكتيكية (بدون موسيقى)',
+        'SFX ON': 'المؤثرات مفعلة',
+        'Cut SFX': 'صوت الانتقال',
+        'No SFX': 'بدون مؤثر',
+        'Air Whoosh': 'سحبة هواء',
+        'Bass Impact': 'ضربة بيز قوية',
+        'Tension Riser': 'تصاعد تشويق',
+        'Glitch Hit': 'صوت جليتش',
+        'Camera Snap': 'لقطة كاميرا',
+        'Heart Thump': 'نبض قلب',
+        'Hook Pop': 'فقاعة هوك',
+        'Vol': 'الصوت',
+        'Commercial Export Engine (Auto MP4 H.264 / WebM)': 'محرك التصدير التجاري (MP4 / WebM)',
+        'Export Quality': 'جودة التصدير',
+        '720p Fast (540×960 • Free)': 'جودة سريعة 720p (مجاني)',
+        '1080×1920 Full HD 6Mbps (PRO)': 'جودة Full HD 1080p الاحترافية (PRO)',
+        'Persistent Channel Brand Kit (Saved Locally)': 'هوية القناة الدائمة (محفوظة على جهازك)',
+        'Upload Channel Logo (PNG)': 'رفع لوجو القناة (PNG)',
+        'Remove Logo': 'حذف اللوجو',
+        'Top-Right': 'أعلى اليمين',
+        'Top-Left': 'أعلى اليسار',
+        'Bottom-Left': 'أسفل اليسار',
+        'Show Channel Handle Tag': 'إظهار اسم القناة (@)',
+        'Accent Color': 'اللون الأساسي',
+        '100% Browser Render • $0 Server Cost': 'رندر 100% داخل المتصفح • بدون سيرفرات',
+        'Cancel': 'إلغاء',
+        'Play Preview': 'تشغيل المعاينة',
+        'Pause': 'إيقاف مؤقت',
+        'Restart': 'إعادة',
+        'Save Vault': 'حفظ بالخزنة',
+        'Cover PNG': 'صورة غلاف',
+        'Thumb Studio': 'استوديو المصغرات',
+        'Split': 'قص المشهد',
+        '+ Scene': '+ مشهد',
+        'Multi-Track NLE Timeline': 'التايملاين الاحترافي متعدد المسارات',
+        'Selected:': 'المحدد:',
+        'Auto-Director': 'المخرج الذكي',
+        'Auto-Artwork': 'توزيع اللوحات',
+        'Undo': 'تراجع',
+        'Redo': 'إعادة',
+        '← Move': '← تحريك',
+        'Move →': 'تحريك →',
+        'Trim -0.5s': 'تقصير -0.5ث',
+        'Extend +0.5s': 'تطويل +0.5ث',
+        'Delete Scene': 'حذف المشهد',
+        'Local Projects Vault (IndexedDB • $0 Database Cost)': 'خزنة المشاريع المحلية (محفوظة على جهازك)',
+        'Every project saves with a real 9:16 thumbnail, scenes, overlays, voiceover, and Brand Kit locally on your device.': 'كل مشروع يُحفظ بصورة مصغرة والمشاهد والصوت والهوية محلياً على جهازك بدون سيرفرات.',
+        'Save Current Project': 'حفظ المشروع الحالي',
+        'Export .JSON': 'تصدير نسخة .JSON',
+        'Import .JSON': 'استيراد .JSON',
+        '30-Day Viral Growth Calendar (180 High-RPM Ideas)': 'خطة النمو لـ 30 يوم (180 فكرة عالية الأرباح)',
+        'Published:': 'تم النشر:',
+        '• Click Create on any day to load it straight into the NLE Studio.': '• اضغط إنشاء على أي يوم لتحميله فوراً داخل الاستوديو.',
+        'Mystery & Horror Channel': 'قناة الغموض والرعب',
+        'Hidden History Channel': 'قناة التاريخ الخفي',
+        'Space & Sci-Fi Channel': 'قناة الفضاء والخيال العلمي',
+        'Dark Psychology Channel': 'قناة علم النفس المظلم',
+        'Global Finance & Wealth': 'قناة المال والثروة العالمية',
+        'AI & Future Tech': 'قناة الذكاء الاصطناعي والتقنية',
+        '100% CLIENT-SIDE ENGINE • ZERO SERVER COST • ZERO MUSIC': 'محرك محلي 100% • تكلفة سيرفر $0 • بدون موسيقى',
+        'Build Viral 9:16 Faceless Shorts in 60 Seconds': 'اصنع فيديوهات فيرال بدون ظهور في 60 ثانية',
+        'Launch NLE Studio': 'افتح الاستوديو الآن',
+        'Upgrade to PRO — $15/mo': 'ترقية إلى PRO — $15/شهر',
+        'Viral Motion Overlays': 'بطاقات جرافيك فيرال',
+        'Drop Breaking News banners, Verified X/Tweet cards, Chat pop-ups, and animated Stat Counters right over your 9:16 clips.': 'أضف شريط أخبار عاجلة وتغريدات X ورسائل محادثة وعدادات أرقام متحركة فوق فيديوهاتك.',
+        '1080×1920 Full HD Export': 'تصدير Full HD احترافي',
+        'Auto-detects native MP4 (H.264) or WebM at 6 Mbps with baked voiceover and tactical SFX — 100% private in your browser.': 'تصدير مباشر بصيغة MP4 أو WebM بجودة عالية مع دمج الصوت والمؤثرات داخل متصفحك بخصوصية تامة.',
+        'Zero-Cost Architecture': 'معمارية مجانية 100%',
+        'Installable offline PWA with IndexedDB local project vault, Channel Brand Kit, and optional BYOK Gemini & Pexels APIs.': 'تطبيق PWA يعمل أوفلاين مع خزنة مشاريع محلية وهوية قناة ومفاتيح API اختيارية.',
+        'Faceless Channel Revenue & ROI Simulator': 'حاسبة نمو وأرباح القناة التفاعلية',
+        'Estimate monthly YouTube Shorts, TikTok & Long-Form income using ShortForge Studio PRO.': 'احسب أرباحك الشهرية والسنوية المتوقعة من يوتيوب وتيك توك باستخدام الاستوديو.',
+        'PRO = $15 / mo': 'الاشتراك = $15 / شهر',
+        'Videos / Week:': 'فيديوهات / أسبوع:',
+        'Avg Views / Video:': 'متوسط المشاهدات / فيديو:',
+        'Target Niche RPM:': 'معدل الربح للمجال (RPM):',
+        'MONTHLY VIEWS': 'المشاهدات الشهرية',
+        'EST. AD REVENUE / MO': 'الأرباح الشهرية التقديرية',
+        'YEARLY RUN-RATE': 'العائد السنوي المتوقع',
+        'STUDIO PRO ROI': 'عائد الاستثمار في PRO',
+        'Story / Article to Auto-Scenes Importer': 'تحويل القصة أو المقال إلى مشاهد تلقائياً',
+        'Cut Pacing Rhythm': 'سرعة تقطيع المشاهد',
+        'Ultra-Fast TikTok (8–10 words / scene)': 'تيك توك فائق السرعة (8–10 كلمات)',
+        'Viral Standard (12–15 words / scene)': 'قياسي فيرال (12–15 كلمة)',
+        'Deep Documentary (18–22 words / scene)': 'وثائقي عميق (18–22 كلمة)',
+        'Auto-Build 9:16 Scenes': 'بناء المشاهد تلقائياً',
+        'Load Sample Story': 'تحميل قصة تجريبية',
+        'Close': 'إغلاق',
+        'Global Publish Pack & Subtitle Engine': 'حزمة النشر العالمية ومحرك الترجمة',
+        'Target Global Market (1-Tap Localize SEO & Dubbing)': 'اختر السوق العالمي (تكييف العناوين والوصف بضغطة)',
+        'US/UK English (1.0x)': 'إنجليزي أمريكا/بريطانيا (1.0x)',
+        'German DACH (0.85x)': 'ألماني (0.85x)',
+        'French FR (0.72x)': 'فرنسي (0.72x)',
+        'Spanish Global (0.55x)': 'إسباني عالمي (0.55x)',
+        'Arabic MENA (0.35x)': 'عربي (0.35x)',
+        'High-CTR Viral Titles (Click to Copy)': 'عناوين عالية النقرات (اضغط للنسخ)',
+        'SEO Description & Hashtags': 'الوصف والهاشتاجات (SEO)',
+        'Copy Description & Tags': 'نسخ الوصف والهاشتاجات',
+        'Adapt Scenes to Market': 'تكييف المشاهد للسوق',
+        'Download .SRT Subtitles': 'تنزيل ترجمة .SRT',
+        'Download .VTT': 'تنزيل .VTT',
+        'Director Sheet (.TXT)': 'ورقة الإخراج (.TXT)',
+        'Viral Thumbnail & Title Designer': 'استوديو تصميم الصور المصغرة الفيرال',
+        '16:9 YouTube': '16:9 يوتيوب',
+        '9:16 Shorts': '9:16 شورتس',
+        '1:1 Square': '1:1 مربع',
+        'Auto-Hook Title': 'توليد عنوان خاطف',
+        'Thumbnail Headline (2–5 Words)': 'عنوان الصورة المصغرة (2–5 كلمات)',
+        'CTR Stamp Badge': 'شارة جذب النقرات',
+        'Viral CTR Style Preset': 'ستايل الألوان الفيرال',
+        'Background Artwork (6 Cinema + Scene)': 'خلفية الصورة (6 لوحات + المشهد)',
+        'Active Scene': 'المشهد الحالي',
+        'Darkness': 'التعتيم',
+        'Text Size': 'حجم النص',
+        'Download HD Thumbnail PNG': 'تنزيل الصورة المصغرة HD PNG',
+        'Live Voice Teleprompter Studio': 'استوديو التليبرومتر والتسجيل الصوتي الحي',
+        'Ready': 'جاهز',
+        'Mirror': 'مرآة',
+        'Top': 'للبداية',
+        'Speed:': 'السرعة:',
+        'Font Size:': 'حجم الخط:',
+        'Live Mic Level': 'مستوى الميكروفون الحي',
+        'Start Scroll': 'بدء التمرير',
+        'Pause Scroll': 'إيقاف التمرير',
+        'Record Mic + Scroll': 'تسجيل الصوت + تمرير',
+        'Viral Hook & Title A/B Scorer': 'مقيّم ومقارن العناوين A/B',
+        'Auto-Generate Challenger B': 'توليد عنوان منافس B',
+        'OPTION A (CURRENT)': 'الخيار A (الحالي)',
+        'OPTION B (CHALLENGER)': 'الخيار B (المنافس)',
+        'Apply Winner to Studio & Thumbnail': 'تطبيق العنوان الفائز على المشروع',
+        'ShortForge Studio PRO — $15 / month': 'اشتراك ShortForge Studio PRO — $15 / شهر',
+        'PRO LICENSE ACTIVE — Full HD 1080×1920 & Zero Watermark Unlocked!': 'رخصة PRO مفعّلة — التصدير Full HD وبدون علامة مائية متاح!',
+        'Activate License Key (Gumroad / Lemon Squeezy)': 'تفعيل كود الاشتراك (Gumroad / Lemon Squeezy)',
+        'Activate': 'تفعيل',
+        'Buy PRO ($15/mo)': 'شراء PRO ($15/شهر)',
+        'Try PRO Demo': 'تجربة PRO مجاناً',
+        'Studio': 'الاستوديو',
+        'Vault': 'الخزنة',
+        'Planner': 'الخطة',
+        'Thumbs': 'مصغرات',
+        'Export': 'تصدير'
+      };
+      const I18N_PH_AR = {
+        'Enter any viral topic...': 'اكتب أي موضوع أو فكرة فيديو...',
+        'Optional free Gemini API key (stored locally)': 'مفتاح Gemini API مجاني اختياري (يُحفظ محلياً)',
+        'Free Pexels API Key': 'مفتاح Pexels المجاني',
+        'e.g. dark forest, space, luxury...': 'مثال: غابة، فضاء، فخامة...',
+        'Overlay Headline (e.g. BREAKING: 1959 ARCHIVE)': 'عنوان البطاقة (مثال: عاجل: أرشيف 1959)',
+        'Stat / @Handle': 'رقم / اسم الحساب',
+        'Channel Name (e.g. Mystery Vault)': 'اسم القناة (مثال: أسرار العالم)',
+        '@handle': '@اسم_قناتك',
+        'Project title...': 'اسم المشروع...',
+        'Paste your full story or script here (English or Arabic)...': 'الصق قصتك أو مقالك هنا (عربي أو إنجليزي)...',
+        'THE SECRET NOBODY TOLD YOU': 'السر الذي لم يخبرك به أحد',
+        'Enter Title or Hook A...': 'اكتب العنوان الأول A...',
+        'Enter Title or Hook B...': 'اكتب العنوان المنافس B...'
+      };
+      const origTextMap = new WeakMap();
+      const origPhMap = new WeakMap();
+
+      function applyFullLanguage(targetLang, showNotify) {
+        uiLang = targetLang === 'ar' ? 'ar' : 'en';
+        const isAr = uiLang === 'ar';
+        document.documentElement.lang = isAr ? 'ar' : 'en';
+        document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+        try { localStorage.setItem('sf_ui_lang', uiLang); } catch (e) {}
+
+        const langBtn = document.getElementById('btn-lang');
+        if (langBtn) langBtn.textContent = isAr ? 'English' : 'عربي';
+
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          const p = node.parentElement;
+          if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'TEXTAREA') continue;
+          if (!origTextMap.has(node)) {
+            const trimmed = node.nodeValue.trim();
+            if (trimmed && I18N_AR[trimmed]) origTextMap.set(node, node.nodeValue);
+          }
+          if (origTextMap.has(node)) {
+            const orig = origTextMap.get(node);
+            const trimmed = orig.trim();
+            if (isAr) {
+              node.nodeValue = orig.replace(trimmed, I18N_AR[trimmed]);
+            } else {
+              node.nodeValue = orig;
+            }
+          }
+        }
+
+        document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+          if (!origPhMap.has(el)) origPhMap.set(el, el.getAttribute('placeholder') || '');
+          const origPh = origPhMap.get(el);
+          if (isAr && I18N_PH_AR[origPh]) el.setAttribute('placeholder', I18N_PH_AR[origPh]);
+          else el.setAttribute('placeholder', origPh);
+        });
+
+        const ac = ASPECT_CONFIG[aspectMode] || ASPECT_CONFIG['9x16'];
+        const expBtn = document.getElementById('btn-export');
+        if (expBtn) expBtn.textContent = (isAr ? 'تصدير ' : 'Export ') + ac.label;
+        if (!playing) {
+          const playBtn = document.getElementById('btn-play');
+          if (playBtn) playBtn.textContent = isAr ? 'تشغيل المعاينة' : 'Play Preview';
+        }
+        if (showNotify) showToast(isAr ? 'تم تحويل الواجهة بالكامل للعربية' : 'Switched full interface to English');
+      }
+
+      try {
+        const savedLang = localStorage.getItem('sf_ui_lang');
+        if (savedLang === 'ar') applyFullLanguage('ar', false);
+      } catch (e) {}
 
       function syncProUI() {
         const badge = document.getElementById('pro-active-badge');

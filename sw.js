@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shortforge-pro-v20';
+const CACHE_NAME = 'shortforge-pro-v20-ar';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
