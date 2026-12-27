@@ -574,27 +574,27 @@
             <div class="section-label" style="margin:0;">Built-in 9:16 Cinema Studio Stills (1-Tap Apply to Scene)</div>
             <div class="art-grid" id="cinema-art-grid">
               <button type="button" class="art-card" data-art="ural">
-                <img src="./art-ural.jpg" alt="Ural Forest Cinema">
+                <img src="art-ural.jpg" alt="Ural Forest Cinema">
                 <span class="art-lbl">Midnight Ural Forest</span>
               </button>
               <button type="button" class="art-card" data-art="space">
-                <img src="./art-space.jpg" alt="Exoplanet Glass Rain">
+                <img src="art-space.jpg" alt="Exoplanet Glass Rain">
                 <span class="art-lbl">Glass Rain Exoplanet</span>
               </button>
               <button type="button" class="art-card" data-art="bridge">
-                <img src="./art-bridge.jpg" alt="Golden Bridge Cinema">
+                <img src="art-bridge.jpg" alt="Golden Bridge Cinema">
                 <span class="art-lbl">Golden Hour Bridge</span>
               </button>
               <button type="button" class="art-card" data-art="finance">
-                <img src="./art-finance.jpg" alt="Wall Street Penthouse Cinema">
+                <img src="art-finance.jpg" alt="Wall Street Penthouse Cinema">
                 <span class="art-lbl">Wall Street Penthouse</span>
               </button>
               <button type="button" class="art-card" data-art="psychology">
-                <img src="./art-psychology.jpg" alt="Hourglass Mirror Hall Cinema">
+                <img src="art-psychology.jpg" alt="Hourglass Mirror Hall Cinema">
                 <span class="art-lbl">Hourglass Mirror Hall</span>
               </button>
               <button type="button" class="art-card" data-art="tech">
-                <img src="./art-tech.jpg" alt="Quantum AI Core Cinema">
+                <img src="art-tech.jpg" alt="Quantum AI Core Cinema">
                 <span class="art-lbl">Quantum AI Core</span>
               </button>
             </div>
@@ -740,6 +740,31 @@
 
         <!-- DOCK 5: VOICEOVER WAVEFORM, TACTICAL SFX (ZERO MUSIC) & EXPORT -->
         <div class="dock-pane" id="dock-audio">
+          <div class="card-box" style="border-color:rgba(124,58,237,0.42);background:linear-gradient(145deg,rgba(124,58,237,0.12),rgba(6,182,212,0.06));">
+            <div class="row-flex">
+              <span class="section-label" style="margin:0;color:#c4b5fd;">Human AI Voice Studio (100% Natural • $0 Server)</span>
+              <span class="badge-pill" style="font-size:10px;padding:2px 8px;">V21</span>
+            </div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.45;">Generate realistic human narration in Arabic or English and load it straight into Track A1 + HD Export.</div>
+            <div class="row-flex">
+              <select id="ai-voice-engine" class="select-sm" style="flex:1;">
+                <option value="gemini">Gemini 2.5 Human Voice (Free Gemini Key)</option>
+                <option value="elevenlabs">ElevenLabs Ultra-Human (10K Free/Mo)</option>
+              </select>
+            </div>
+            <div class="row-flex">
+              <select id="ai-voice-persona" class="select-sm" style="flex:1;"></select>
+            </div>
+            <div class="row-flex">
+              <input type="password" id="ai-voice-key-input" class="input-sm" style="flex:1;min-width:130px;" placeholder="Paste Gemini or ElevenLabs API Key (saved locally)">
+              <button type="button" class="btn btn-sm" id="btn-save-voice-key">Save Key</button>
+            </div>
+            <div class="row-flex">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-gen-human-voice" style="flex:1;">Generate Human Voiceover</button>
+              <button type="button" class="btn btn-cyan btn-sm" id="btn-test-human-voice">Test</button>
+            </div>
+            <div id="ai-voice-hint" style="font-size:10.5px;color:var(--accent-2);font-weight:600;">Tip: Free Gemini key works for both AI Scripts and Human Voiceovers.</div>
+          </div>
           <div class="card-box">
             <div class="section-label" style="margin:0;">Real Voiceover Track + Live Waveform (Zero Music)</div>
             <div style="font-size:11px;color:var(--accent-2);font-weight:700;" id="audio-status">Built-in Browser Voiceover (or upload/record below)</div>
@@ -1296,12 +1321,12 @@
     (function() {
       const PRO_CHECKOUT_URL = 'https://gumroad.com/';
       const ART_ASSETS = {
-        ural:       './art-ural.jpg',
-        space:      './art-space.jpg',
-        bridge:     './art-bridge.jpg',
-        finance:    './art-finance.jpg',
-        psychology: './art-psychology.jpg',
-        tech:       './art-tech.jpg'
+        ural:       'art-ural.jpg',
+        space:      'art-space.jpg',
+        bridge:     'art-bridge.jpg',
+        finance:    'art-finance.jpg',
+        psychology: 'art-psychology.jpg',
+        tech:       'art-tech.jpg'
       };
 
       const TRANSITIONS = { zoom:'Zoom Punch', glitch:'Glitch RGB', flash:'White Flash', fade:'Crossfade', whip:'Whip Pan', slide:'Slide Up' };
@@ -1982,13 +2007,39 @@
         drawWaveform();
       }
 
+      function pickBestBrowserVoice(isArabic) {
+        try {
+          const list = window.speechSynthesis.getVoices() || [];
+          if (!list.length) return null;
+          const prefix = isArabic ? 'ar' : 'en';
+          const langMatches = list.filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
+          if (!langMatches.length) return null;
+          const score = v => {
+            const n = (v.name || '').toLowerCase();
+            let s = 0;
+            if (/natural|neural|wavenet|studio|enhanced|premium/.test(n)) s += 50;
+            if (/google|microsoft|samantha|daniel|salma|shakir|hoda|naayf/.test(n)) s += 25;
+            if (v.localService === false) s += 15;
+            if (isArabic && /ar-eg|ar-sa/.test((v.lang || '').toLowerCase())) s += 10;
+            if (!isArabic && /en-us/.test((v.lang || '').toLowerCase())) s += 10;
+            return s;
+          };
+          langMatches.sort((a, b) => score(b) - score(a));
+          return langMatches[0];
+        } catch (err) { return null; }
+      }
+
       function speakScene(text) {
         if (!voiceEnabled || customAudioData || !('speechSynthesis' in window)) return;
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = /[\u0600-\u06FF]/.test(text) ? 'ar-EG' : 'en-US';
-          u.rate = voiceRate;
+          const isAr = /[\u0600-\u06FF]/.test(text);
+          u.lang = isAr ? 'ar-EG' : 'en-US';
+          const best = pickBestBrowserVoice(isAr);
+          if (best) u.voice = best;
+          u.rate = Math.max(0.85, Math.min(1.25, voiceRate * 0.96));
+          u.pitch = 0.96;
           window.speechSynthesis.speak(u);
         } catch (err) {}
       }
@@ -3873,8 +3924,10 @@
       window.addEventListener('online', () => showToast('Back Online — Cloud APIs Ready'));
 
       // Register Service Worker cleanly on HTTPS production deployments (Cloudflare Pages / GitHub Pages)
-      if ('serviceWorker' in navigator && location.protocol === 'https:') {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+      if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'localhost') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
       }
 
       // Pro Keyboard Shortcuts (Space = Play/Pause, Ctrl+Z = Undo, Ctrl+Y = Redo)
@@ -4120,6 +4173,207 @@
         });
       });
 
+      // V21 Human AI Voice Studio (Gemini 2.5 Native TTS + ElevenLabs Multilingual v2 — 100% Client-Side)
+      const AI_VOICE_PRESETS = {
+        gemini: [
+          { id: 'Charon', label: 'Charon — Deep Cinema Narrator (Documentary)' },
+          { id: 'Kore', label: 'Kore — Confident Authority (Finance & Tech)' },
+          { id: 'Puck', label: 'Puck — Fast Viral Energy (Shorts & TikTok)' },
+          { id: 'Aoede', label: 'Aoede — Warm Storyteller (Psychology & Drama)' },
+          { id: 'Fenrir', label: 'Fenrir — Bold Dramatic Host (Mystery)' }
+        ],
+        elevenlabs: [
+          { id: 'pNInz6obpgDQGcFmaJgB', label: 'Adam — Deep Viral Narrator (AR/EN)' },
+          { id: '21m00Tcm4TlvDq8ikWAM', label: 'Rachel — Clear Warm Storyteller (AR/EN)' },
+          { id: 'ErXwobaYiN019PkySvjV', label: 'Antoni — Smooth Documentary Voice (AR/EN)' },
+          { id: 'TxGEqnHWrfWFTfGW9XjX', label: 'Josh — Energetic Shorts Host (AR/EN)' }
+        ]
+      };
+
+      let elApiKey = '';
+      try { elApiKey = localStorage.getItem('sf_el_key') || ''; } catch (e) {}
+
+      const aiEngineSel = document.getElementById('ai-voice-engine');
+      const aiPersonaSel = document.getElementById('ai-voice-persona');
+      const aiVoiceKeyInput = document.getElementById('ai-voice-key-input');
+      const aiVoiceHint = document.getElementById('ai-voice-hint');
+
+      function populateAiVoices() {
+        const eng = aiEngineSel ? aiEngineSel.value : 'gemini';
+        const list = AI_VOICE_PRESETS[eng] || AI_VOICE_PRESETS.gemini;
+        if (aiPersonaSel) {
+          aiPersonaSel.innerHTML = list.map(v => `<option value="${v.id}">${v.label}</option>`).join('');
+        }
+        if (aiVoiceKeyInput) {
+          aiVoiceKeyInput.value = eng === 'gemini' ? (byokKey || '') : (elApiKey || '');
+        }
+        if (aiVoiceHint) {
+          if (eng === 'gemini') {
+            aiVoiceHint.textContent = uiLang === 'ar'
+              ? 'ملاحظة: مفتاح Gemini المجاني (aistudio.google.com) يشغل السكريبت والصوت البشري معاً.'
+              : 'Tip: Free Gemini key works for both AI Scripts and Human Voiceovers.';
+          } else {
+            aiVoiceHint.textContent = uiLang === 'ar'
+              ? 'ملاحظة: ElevenLabs يعطيك 10,000 حرف شهرياً مجاناً بصوت بشري فائق الواقعية (عربي وإنجليزي).'
+              : 'Tip: ElevenLabs gives 10,000 free characters/month with ultra-realistic Arabic & English voices.';
+          }
+        }
+      }
+      if (aiEngineSel) {
+        aiEngineSel.addEventListener('change', populateAiVoices);
+        populateAiVoices();
+      }
+
+      const btnSaveVoiceKey = document.getElementById('btn-save-voice-key');
+      if (btnSaveVoiceKey) {
+        btnSaveVoiceKey.addEventListener('click', () => {
+          const eng = aiEngineSel ? aiEngineSel.value : 'gemini';
+          const val = aiVoiceKeyInput ? aiVoiceKeyInput.value.trim() : '';
+          if (eng === 'gemini') {
+            byokKey = val;
+            try { if (val) localStorage.setItem('sf_byok_key', val); else localStorage.removeItem('sf_byok_key'); } catch (e) {}
+            const scriptKeyEl = document.getElementById('byok-key-input');
+            if (scriptKeyEl) scriptKeyEl.value = val;
+            showToast(val ? (uiLang === 'ar' ? 'تم حفظ مفتاح Gemini للصوت البشري!' : 'Gemini Human Voice key saved!') : (uiLang === 'ar' ? 'تم مسح المفتاح' : 'Key cleared'));
+          } else {
+            elApiKey = val;
+            try { if (val) localStorage.setItem('sf_el_key', val); else localStorage.removeItem('sf_el_key'); } catch (e) {}
+            showToast(val ? (uiLang === 'ar' ? 'تم حفظ مفتاح ElevenLabs بنجاح!' : 'ElevenLabs key saved!') : (uiLang === 'ar' ? 'تم مسح المفتاح' : 'Key cleared'));
+          }
+        });
+      }
+
+      function pcm16Base64ToWavDataUrl(b64, sampleRate) {
+        const bin = atob(b64);
+        const pcmLen = bin.length;
+        const buf = new ArrayBuffer(44 + pcmLen);
+        const view = new DataView(buf);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + pcmLen, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, pcmLen, true);
+        const bytes = new Uint8Array(buf, 44);
+        for (let i = 0; i < pcmLen; i++) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([buf], { type: 'audio/wav' });
+        return new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = reject;
+          r.readAsDataURL(blob);
+        });
+      }
+
+      async function generateHumanVoiceAudio(textToSpeak, isTestOnly) {
+        const eng = aiEngineSel ? aiEngineSel.value : 'gemini';
+        const voiceId = aiPersonaSel ? aiPersonaSel.value : (eng === 'gemini' ? 'Charon' : 'pNInz6obpgDQGcFmaJgB');
+        const keyInputVal = aiVoiceKeyInput ? aiVoiceKeyInput.value.trim() : '';
+        const activeKey = eng === 'gemini' ? (keyInputVal || byokKey) : (keyInputVal || elApiKey);
+
+        if (!activeKey) {
+          showToast(uiLang === 'ar'
+            ? (eng === 'gemini' ? 'أضف مفتاح Gemini المجاني أولاً (من aistudio.google.com) أو استخدم التليبرومتر!' : 'أضف مفتاح ElevenLabs المجاني أولاً لتوليد الصوت البشري!')
+            : (eng === 'gemini' ? 'Paste your free Gemini API key first (from aistudio.google.com)!' : 'Paste your free ElevenLabs API key first!'));
+          if (aiVoiceKeyInput) aiVoiceKeyInput.focus();
+          return;
+        }
+
+        const btn = document.getElementById(isTestOnly ? 'btn-test-human-voice' : 'btn-gen-human-voice');
+        const oldLabel = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = uiLang === 'ar' ? 'جاري التوليد...' : 'Generating...'; }
+
+        try {
+          let dataUrl = '';
+          if (eng === 'gemini') {
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(activeKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: 'Read this narration naturally with expressive human documentary pacing, clear emotion, and zero robotic tone:\n\n' + textToSpeak }] }],
+                generationConfig: {
+                  responseModalities: ['AUDIO'],
+                  speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceId } } }
+                }
+              })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error((data && data.error && data.error.message) || 'Gemini TTS error');
+            const part = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts.find(p => p.inlineData && p.inlineData.data);
+            if (!part) throw new Error('No audio returned');
+            const mime = (part.inlineData.mimeType || '').toLowerCase();
+            if (mime.includes('audio/wav') || mime.includes('audio/mp3') || mime.includes('audio/mpeg')) {
+              dataUrl = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+            } else {
+              const rateMatch = mime.match(/rate=(\d+)/);
+              const sr = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+              dataUrl = await pcm16Base64ToWavDataUrl(part.inlineData.data, sr);
+            }
+          } else {
+            const resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+              method: 'POST',
+              headers: { 'xi-api-key': activeKey, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg' },
+              body: JSON.stringify({
+                text: textToSpeak,
+                model_id: 'eleven_multilingual_v2',
+                voice_settings: { stability: 0.48, similarity_boost: 0.78, style: 0.28, use_speaker_boost: true }
+              })
+            });
+            if (!resp.ok) {
+              const errTxt = await resp.text().catch(() => '');
+              throw new Error(errTxt.slice(0, 120) || 'ElevenLabs API error');
+            }
+            const blob = await resp.blob();
+            dataUrl = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(r.result);
+              r.onerror = reject;
+              r.readAsDataURL(blob);
+            });
+          }
+
+          if (isTestOnly) {
+            const tmp = new Audio(dataUrl);
+            tmp.play().catch(() => {});
+            showToast(uiLang === 'ar' ? 'تم تشغيل عينة الصوت البشري!' : 'Playing human voice sample!');
+          } else {
+            const label = eng === 'gemini' ? `Gemini Human (${voiceId})` : 'ElevenLabs Human Voice';
+            setCustomAudio(dataUrl, label);
+            showToast(uiLang === 'ar' ? 'تم توليد الصوت البشري وتركيبه على الفيديو بنجاح!' : 'Human AI voiceover loaded into Track A1!');
+          }
+        } catch (err) {
+          showToast((uiLang === 'ar' ? 'تعذر توليد الصوت: ' : 'Voice generation failed: ') + (err && err.message ? err.message.slice(0, 80) : 'Check API key'));
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
+        }
+      }
+
+      const btnGenHuman = document.getElementById('btn-gen-human-voice');
+      if (btnGenHuman) {
+        btnGenHuman.addEventListener('click', () => {
+          const fullText = scenes.map(s => (s.text || '').trim()).filter(Boolean).join('. ');
+          if (!fullText) { showToast(uiLang === 'ar' ? 'اكتب السكريبت أولاً!' : 'Add script text first!'); return; }
+          generateHumanVoiceAudio(fullText, false);
+        });
+      }
+      const btnTestHuman = document.getElementById('btn-test-human-voice');
+      if (btnTestHuman) {
+        btnTestHuman.addEventListener('click', () => {
+          const sample = (scenes[activeSceneIdx] && scenes[activeSceneIdx].text)
+            ? scenes[activeSceneIdx].text
+            : (uiLang === 'ar' ? 'أهلاً بك في استوديو شورت فورج، هذا اختبار للصوت البشري الطبيعي.' : 'Welcome to ShortForge Studio. This is a natural human voice test.');
+          generateHumanVoiceAudio(sample, true);
+        });
+      }
+
       // V14 Studio Voice EQ Enhancer
       document.getElementById('voice-eq-sel').addEventListener('change', e => {
         voiceEqMode = e.target.value;
@@ -4359,7 +4613,7 @@
       // ==================== FULL 100% ARABIC / ENGLISH BILINGUAL ENGINE ====================
       const I18N_AR = {
         'ShortForge Studio': 'استوديو شورت فورج',
-        'V20 • FINAL LAUNCH PRO': 'V20 • نسخة الإطلاق النهائية',
+        'V20 • FINAL LAUNCH PRO': 'V21 • نسخة الصوت البشري',
         'Studio NLE': 'استوديو المونتاج',
         'Projects Vault (': 'خزنة المشاريع (',
         '30-Day Planner': 'خطة 30 يوم',
@@ -4483,6 +4737,13 @@
         'Built-in Browser Voiceover (or upload/record below)': 'التعليق الصوتي المدمج (أو ارفع/سجّل صوتك)',
         'Upload Voice (.mp3/.wav)': 'رفع تعليق صوتي (.mp3/.wav)',
         'Record Mic': 'تسجيل بالميكروفون',
+        'Human AI Voice Studio (100% Natural • $0 Server)': 'استوديو الصوت البشري بالذكاء الاصطناعي (طبيعي 100%)',
+        'Generate realistic human narration in Arabic or English and load it straight into Track A1 + HD Export.': 'ولّد تعليقاً صوتياً بشرياً طبيعياً بالعربية أو الإنجليزية وركّبه فوراً على الفيديو والتصدير.',
+        'Gemini 2.5 Human Voice (Free Gemini Key)': 'صوت Gemini 2.5 البشري (بمفتاح Gemini المجاني)',
+        'ElevenLabs Ultra-Human (10K Free/Mo)': 'صوت ElevenLabs فائق الواقعية (10 آلاف حرف مجاناً)',
+        'Generate Human Voiceover': 'توليد الصوت البشري للفيديو',
+        'Test': 'تجربة',
+        'Tip: Free Gemini key works for both AI Scripts and Human Voiceovers.': 'ملاحظة: مفتاح Gemini المجاني يشغل السكريبت والصوت البشري معاً.',
         'Teleprompter Studio': 'استوديو التليبرومتر',
         'Remove': 'حذف',
         'Voiceover Playback': 'تشغيل التعليق الصوتي',
@@ -4700,6 +4961,7 @@
         'Why Airplane Mode Saves 40% Battery': 'لماذا وضع الطيران يوفر 40% من البطارية؟'
       };
       const I18N_PH_AR = {
+        'Paste Gemini or ElevenLabs API Key (saved locally)': 'الصق مفتاح Gemini أو ElevenLabs المجاني (يُحفظ محلياً)',
         'Enter any viral topic...': 'اكتب أي موضوع أو فكرة فيديو...',
         'Optional free Gemini API key (stored locally)': 'مفتاح Gemini API مجاني اختياري (يُحفظ محلياً)',
         'Free Pexels API Key': 'مفتاح Pexels المجاني',
@@ -4804,11 +5066,15 @@
           if (isAr && topicEl.value.trim() === 'The 1959 Dyatlov Pass Anomaly') {
             topicEl.value = 'لغز ممر دياتلوف الغامض 1959';
             scenes.forEach((sc, idx) => { if (DEMO_AR_SCENES[idx]) sc.text = DEMO_AR_SCENES[idx]; });
-            if (typeof renderAll === 'function') renderAll();
+            if (typeof syncInspectorToScene === 'function') syncInspectorToScene();
+            if (typeof renderTimeline === 'function') renderTimeline();
+            if (typeof drawFrame === 'function') drawFrame(currentTime);
           } else if (!isAr && topicEl.value.trim() === 'لغز ممر دياتلوف الغامض 1959') {
             topicEl.value = 'The 1959 Dyatlov Pass Anomaly';
             scenes.forEach((sc, idx) => { if (DEMO_EN_SCENES[idx]) sc.text = DEMO_EN_SCENES[idx]; });
-            if (typeof renderAll === 'function') renderAll();
+            if (typeof syncInspectorToScene === 'function') syncInspectorToScene();
+            if (typeof renderTimeline === 'function') renderTimeline();
+            if (typeof drawFrame === 'function') drawFrame(currentTime);
           }
         }
 
